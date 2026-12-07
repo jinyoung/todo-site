@@ -2,7 +2,7 @@
 // Playwright(Chromium)로 끝까지 써 본 뒤 화면을 캡처합니다.
 //
 //   npm run verify                 # 로컬: 빌드 → http://127.0.0.1:4321/todo-site/ 로 검사
-//   npm run verify -- --url https://<owner>.github.io/<repo>/   # 배포된 사이트를 같은 방식으로 검사
+//   npm run verify -- --url https://<owner>.github.io/<repo>/ [--expect-sha <커밋 7자>]   # 배포된 사이트 검사
 //
 // 처음 한 번은 브라우저가 필요합니다: npx playwright install chromium
 // 결과 화면은 screenshots/ 에 저장합니다(저장소에는 넣지 않습니다).
@@ -20,7 +20,10 @@ const ui = copy.app
 const shotsDir = join(root, 'screenshots')
 mkdirSync(shotsDir, { recursive: true })
 
-const argUrl = process.argv.includes('--url') ? process.argv[process.argv.indexOf('--url') + 1] : ''
+const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : '')
+const argUrl = arg('--url')
+// 배포 확인용: --expect-sha <커밋 앞 7자> 를 주면 바닥글의 "자동 배포됨 · … · <커밋>" 이 그 커밋인지 확인합니다.
+const expectSha = arg('--expect-sha')
 const live = Boolean(argUrl)
 const PORT = Number(process.env.VERIFY_PORT || 4321)
 const BASE = '/todo-site/'
@@ -287,6 +290,11 @@ async function runSite(browser, base, prefix) {
   await faq.locator('summary').click()
   check('FAQ 펼치기', await faq.evaluate((el) => el.open))
   await faq.locator('summary').click()
+
+  if (expectSha) {
+    const stamp = (await page.locator('.deploy-stamp').textContent().catch(() => '')) || ''
+    check(`바닥글 배포 표시가 커밋 ${expectSha}`, stamp.includes(expectSha), stamp.trim())
+  }
 
   // 데스크톱 화면 캡처
   await page.evaluate(() => window.scrollTo(0, 0))

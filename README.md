@@ -69,6 +69,8 @@ npm run verify -- --url https://jinyoung.github.io/todo-site/   # 배포된 사�
 **main 에 커밋·푸시하면 자동 반영됩니다.**
 `.github/workflows/deploy.yml` 이 `npm ci` → `npm run build` → GitHub Pages 배포를 합니다.
 Actions 탭에서 **Run workflow** 로 직접 돌릴 수도 있습니다. 보통 1~2분이면 사이트에 반영됩니다.
+반영됐는지는 페이지 맨 아래 바닥글의 **"자동 배포됨 · 날짜(한국 시간) · 커밋 7자"** 로 확인합니다(로컬 빌드에서는 보이지 않습니다).
+`npm run verify -- --url https://jinyoung.github.io/todo-site/ --expect-sha <커밋 7자>` 로 자동 확인할 수도 있습니다.
 
 처음 한 번만 저장소에서 설정합니다:
 
