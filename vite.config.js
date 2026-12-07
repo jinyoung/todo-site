@@ -71,8 +71,22 @@ function siteMeta() {
   }
 }
 
+// GitHub Actions 에서 빌드하면 바닥글에 "자동 배포됨 · 날짜 · 커밋" 을 보여 줍니다(로컬 빌드에서는 숨김).
+// 새 커밋이 실제로 사이트에 반영됐는지 한눈에 확인하는 용도입니다.
+function deployStamp() {
+  const sha = process.env.GITHUB_SHA
+  if (!sha) return null
+  const date = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Seoul',
+    dateStyle: 'short',
+    timeStyle: 'short',
+  }).format(new Date())
+  return { date, sha: sha.slice(0, 7) }
+}
+
 export default defineConfig({
   base: normalizeBase(process.env.BASE_PATH),
+  define: { __DEPLOY_STAMP__: JSON.stringify(deployStamp()) },
   plugins: [vue(), siteMeta()],
   // 다른 프로젝트가 쓰는 5173/4173 과 겹치지 않도록 4321 을 씁니다(사용 중이면 다음 번호).
   server: { port: 4321 },

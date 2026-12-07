@@ -14,6 +14,10 @@ const tx = (text) => fill(text, vars)
 const { nav, hero, features, demo, desktop, faq, footer } = copy
 const tryCopy = copy.try
 
+// 빌드 때 vite.config.js 가 채웁니다. GitHub Actions 빌드에서만 값이 있습니다.
+// eslint-disable-next-line no-undef
+const deploy = __DEPLOY_STAMP__
+
 // public/ 안의 파일 경로에 배포 하위 경로(BASE_URL, 예: /todo-site/)를 붙입니다.
 const asset = (path) =>
   /^https?:\/\//.test(path) ? path : `${import.meta.env.BASE_URL}${String(path).replace(/^\/+/, '')}`
@@ -186,6 +190,7 @@ function goToApp() {
         <a :href="site.githubUrl" rel="noopener">{{ tx(footer.github) }}</a>
       </p>
       <p class="rights">{{ tx(footer.rights) }}</p>
+      <p v-if="deploy" class="deploy-stamp">자동 배포됨 · {{ deploy.date }} · {{ deploy.sha }}</p>
     </div>
   </footer>
 </template>
@@ -650,5 +655,10 @@ figcaption {
 }
 .rights {
   width: 100%;
+}
+.deploy-stamp {
+  width: 100%;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 </style>
