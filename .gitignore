@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.DS_Store
+# 로컬 검증 때 만든 화면 캡처 (저장소에는 넣지 않습니다)
+screenshots/
